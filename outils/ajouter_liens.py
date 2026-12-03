@@ -56,6 +56,7 @@ LIENS = [
     # Listes de choix d'un formulaire public reliées à la ligne de leur table (même espace)
     ('Satisfaction', 'Offre_fiche', 'Ref:Offre', 'Offre', 'titre', 'Offre', f_valeur('Offre', 'Offre', 'titre'), []),
     ('Retours', 'Groupe_fiche', 'Ref:Groupes', 'Groupes', 'Nom', 'Groupe', f_valeur('Groupe', 'Groupes', 'Nom'), []),
+    ('Reunions', 'Groupe_fiche', 'Ref:Groupes', 'Groupes', 'Nom', 'Instance', f_valeur('Instance', 'Groupes', 'Nom'), []),
 ]
 ORIGINE = "Idée issue d'une consultation"
 
