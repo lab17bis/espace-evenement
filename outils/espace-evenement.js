@@ -29,6 +29,13 @@ window.SPEC_EVENEMENT = (function () {
     { Titre: 'Clôture et suites', Instance: 'Plénière', Heure: '16:00', Duree_prevue: 30, Lieu: 'Amphithéâtre', Animation: 'Camille Exemple', Objectif: 'Recueillir les engagements de chacun.', Places: 0 }
   ];
   seances.forEach(function (s) { s.Date = JOUR; s.Statut = 'Tenue'; s.Participants = ''; s.Secretariat = 'Dominique Exemple'; });
+  seances[4].Statut = 'Compte rendu diffusé';
+  // Journée de suivi, un mois plus tard : inscriptions ouvertes, l'atelier est déjà presque complet.
+  var SUIVI = auj + 27 * J;
+  seances.push({ Titre: 'Journée de suivi : retours d\'expérience', Instance: 'Plénière', Heure: '09:30', Duree_prevue: 90, Lieu: 'Amphithéâtre', Animation: 'Camille Exemple',
+    Objectif: 'Partager ce qui a changé depuis la journée.', Places: 80, Date: SUIVI, Statut: 'Ordre du jour arrêté', Participants: '', Secretariat: 'Dominique Exemple' });
+  seances.push({ Titre: 'Atelier de suivi : mesurer les effets', Instance: 'Atelier', Heure: '14:00', Duree_prevue: 90, Lieu: 'Salle 1', Animation: 'Alex Intervenant',
+    Objectif: 'Choisir trois indicateurs simples.', Places: 10, Date: SUIVI, Statut: 'En préparation', Participants: '', Secretariat: 'Dominique Exemple' });
 
   // Inscriptions (formulaire public grist-questionnaire)
   var PRENOMS = ['Alix', 'Bastien', 'Chloé', 'Dylan', 'Elsa', 'Farid', 'Gaëlle', 'Hugo', 'Inès', 'Jules', 'Katia', 'Léo', 'Maëlle', 'Nathan', 'Océane', 'Paul', 'Rose', 'Samir', 'Tess', 'Yann'];
@@ -45,6 +52,12 @@ window.SPEC_EVENEMENT = (function () {
       Structure: pioche(ORIGINES), Fonction: pioche(FONCTIONS), Seances: ['L'].concat(choix), Besoins: hasard() < 0.1 ? 'Accès de plain-pied' : '',
       Accord: true, Statut: hasard() < 0.08 ? 'Annulée' : 'Confirmée', Inscrite_le: JOUR - (30 - i * 0.6) * J });
   }
+  // Inscriptions à la journée de suivi (après l'événement) : séances 6 et 7.
+  for (var k2 = 0; k2 < 12; k2++) {
+    var p2 = PRENOMS[(k2 * 3 + 1) % PRENOMS.length], n2 = NOMS[(k2 * 5 + 2) % NOMS.length];
+    inscriptions.push({ Nom: p2 + ' ' + n2 + (seen[p2 + ' ' + n2] ? ' (suivi)' : ''), Courriel: (p2 + '.' + n2 + '.suivi').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') + '@exemple.fr',
+      Structure: pioche(ORIGINES), Fonction: pioche(FONCTIONS), Seances: k2 < 11 ? ['L', 6, 7] : ['L', 6], Besoins: '', Accord: true, Statut: 'Confirmée', Inscrite_le: auj - (6 - k2 * 0.4) * J });
+  }
   // Une intervenante s'inscrit aussi : l'annuaire la reconnaît par son adresse.
   inscriptions.push({ Nom: 'Sacha Intervenante', Courriel: 'sacha.intervenante@exemple.fr', Structure: 'Direction des ressources humaines', Fonction: 'Chargée de mission',
     Seances: ['L', 1, 3, 4, 5], Besoins: '', Accord: true, Statut: 'Confirmée', Inscrite_le: JOUR - 20 * J });
@@ -56,15 +69,35 @@ window.SPEC_EVENEMENT = (function () {
     x.Seances.slice(1).forEach(function (s) {
       pris[s] = (pris[s] || 0) + 1;
       var places = seances[s - 1].Places;
+      if (seances[s - 1].Date > auj) { return; }   // séance à venir : pas encore d'émargement
       if (places && pris[s] > places) { return; }
       presences.push({ Seance: s, Inscription: k + 1, Presence: hasard() < 0.88 ? 'Présent' : 'Absent' });
     });
   });
 
+  // Ordre du jour, décisions et actions (grist-reunion) : la clôture et la journée de suivi.
+  var points = [
+    { Reunion: 5, Titre: 'Ce que retiennent les ateliers', Type: 'Information', Duree: 10, Porteur: 'Alex Intervenant', Statut: 'Retenu', Ordre: 1, Traite: true, Notes: 'Les deux ateliers ont produit une grille de relecture et trois formats d\'animation.' },
+    { Reunion: 5, Titre: 'Engagements des participants', Type: 'Échange', Duree: 15, Porteur: 'Camille Exemple', Statut: 'Retenu', Ordre: 2, Traite: true, Notes: 'Chaque structure choisit un formulaire à simplifier d\'ici un mois.' },
+    { Reunion: 5, Titre: 'Date de la journée de suivi', Type: 'Décision', Duree: 5, Porteur: 'Camille Exemple', Statut: 'Retenu', Ordre: 3, Traite: true, Notes: '' },
+    { Reunion: 6, Titre: 'Tour des formulaires simplifiés', Type: 'Échange', Duree: 45, Porteur: 'Camille Exemple', Statut: 'Retenu', Ordre: 1, Traite: false, Notes: '' },
+    { Reunion: 6, Titre: 'Prochaines étapes du réseau', Type: 'Décision', Duree: 30, Porteur: 'Lou Partenaire', Statut: 'Retenu', Ordre: 2, Traite: false, Notes: '' },
+    { Reunion: 6, Titre: 'Proposer une visite de terrain', Type: 'Information', Duree: 15, Porteur: 'Sacha Intervenante', Statut: 'Proposé', Ordre: 3, Traite: false, Notes: '' }
+  ];
+  var decisions = [
+    { Reunion: 5, Point: 2, Texte: 'Chaque structure présente simplifie un formulaire avant la journée de suivi.' },
+    { Reunion: 5, Point: 3, Texte: 'La journée de suivi a lieu dans un mois, au même endroit.' }
+  ];
+  var actionsR = [
+    { Reunion: 5, Point: 1, Intitule: 'Publier la grille de relecture et les fiches d\'animation', Responsable: 'Dominique Exemple', Echeance: auj + 2 * J, Etat: 'En cours' },
+    { Reunion: 5, Point: 2, Intitule: 'Recueillir les formulaires choisis par les structures', Responsable: 'Camille Exemple', Echeance: auj + 14 * J, Etat: 'À faire' },
+    { Reunion: 5, Point: 3, Intitule: 'Ouvrir les inscriptions à la journée de suivi', Responsable: 'Dominique Exemple', Echeance: auj - J, Etat: 'Fait' }
+  ];
+
   // Satisfaction (questionnaire envoyé après l'événement)
   var satis = [];
   inscriptions.forEach(function (x, k) {
-    if (x.Statut === 'Annulée' || hasard() < 0.45) { return; }
+    if (x.Statut === 'Annulée' || x.Seances.indexOf(1) < 0 || hasard() < 0.45) { return; }
     var note = Math.min(5, Math.max(2, Math.round(3.4 + hasard() * 1.8)));
     satis.push({ Courriel: x.Courriel, Note: note, Utilite: Math.min(5, note + (hasard() < 0.3 ? -1 : 0)), Seance_preferee: pioche([2, 3, 4, 1]),
       Commentaire: pioche(['Des ateliers très concrets.', 'Un peu court.', '', 'Bravo pour l\'organisation.', '', 'J\'aurais aimé plus de temps d\'échange.']), Recu_le: JOUR + (1 + Math.floor(hasard() * 3)) * J });
@@ -146,10 +179,10 @@ window.SPEC_EVENEMENT = (function () {
         { id: 'Presents', type: 'Int', label: 'Présents', formula: 'len(Presences.lookupRecords(Seance=$id, Presence="Présent"))' }], lignes: seances },
       Points: { colonnes: [{ id: 'Reunion', type: 'Ref:Reunions', affiche: 'Titre' }, { id: 'Titre' }, { id: 'Description' }, { id: 'Type', type: 'Choice', choices: ['Information', 'Échange', 'Décision'] },
         { id: 'Duree', type: 'Int' }, { id: 'Porteur' }, { id: 'Statut', type: 'Choice', choices: ['Proposé', 'Retenu', 'Reporté', 'Écarté'] }, { id: 'Ordre', type: 'Numeric' }, { id: 'Notes' }, { id: 'Traite', type: 'Bool' },
-        { id: 'Propose_par', formula: 'user.Name', trigger: true }, { id: 'Propose_le', type: 'DateTime:Europe/Paris', formula: 'NOW()', trigger: true }], lignes: [] },
-      Decisions: { colonnes: [{ id: 'Reunion', type: 'Ref:Reunions', affiche: 'Titre' }, { id: 'Point', type: 'Ref:Points', affiche: 'Titre' }, { id: 'Texte' }], lignes: [] },
+        { id: 'Propose_par', formula: 'user.Name', trigger: true }, { id: 'Propose_le', type: 'DateTime:Europe/Paris', formula: 'NOW()', trigger: true }], lignes: points },
+      Decisions: { colonnes: [{ id: 'Reunion', type: 'Ref:Reunions', affiche: 'Titre' }, { id: 'Point', type: 'Ref:Points', affiche: 'Titre' }, { id: 'Texte' }], lignes: decisions },
       Actions_reunion: { colonnes: [{ id: 'Reunion', type: 'Ref:Reunions', affiche: 'Titre' }, { id: 'Point', type: 'Ref:Points', affiche: 'Titre' }, { id: 'Intitule', label: 'Action' }, { id: 'Responsable' },
-        { id: 'Echeance', type: 'Date', label: 'Échéance', options: DF }, { id: 'Etat', type: 'Choice', label: 'État', choices: ['À faire', 'En cours', 'Fait', 'Abandonné'] }], lignes: [] },
+        { id: 'Echeance', type: 'Date', label: 'Échéance', options: DF }, { id: 'Etat', type: 'Choice', label: 'État', choices: ['À faire', 'En cours', 'Fait', 'Abandonné'] }], lignes: actionsR },
       Inscriptions: { colonnes: [{ id: 'Nom', label: 'Nom et prénom' }, { id: 'Courriel', label: 'Adresse électronique' }, { id: 'Structure', label: 'Structure ou service' }, { id: 'Fonction' },
         { id: 'Seances', type: 'RefList:Reunions', label: 'Séances', affiche: 'Titre' }, { id: 'Besoins', label: 'Besoins particuliers' }, { id: 'Accord', type: 'Bool', label: 'Accord émargement' },
         { id: 'Statut', type: 'Choice', choices: ['Confirmée', 'Annulée'], formula: '"Confirmée"', trigger: true },

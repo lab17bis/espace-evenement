@@ -21,7 +21,7 @@ Le document **est** l'événement : pour un nouvel événement, importez un nouv
 | --- | --- | --- |
 | **Programme** | [grist-reunion](https://github.com/lab17bis/grist-reunion) | Les séances : horaire, lieu, intervention, objectif. Page *Places et liste d'attente* pour régler les places et suivre le remplissage. Table `Reunions`. |
 | **Inscriptions** | tables Grist, [grist-questionnaire](https://github.com/lab17bis/grist-questionnaire) | Liste et fiche des inscriptions, séances choisies, liste d'attente calculée. Page *Formulaire d'inscription* pour concevoir et publier le formulaire. Table `Inscriptions`. |
-| **Émargement** | tables Grist | Séances et présences de chaque séance. Table `Presences`. |
+| **Émargement** | tables Grist, [grist-reunion](https://github.com/lab17bis/grist-reunion) | Séances et présences de chaque séance. Le jour même, l'onglet *Émargement* d'une séance (page *Programme*) liste les inscriptions confirmées : un clic par personne, Présent ou Absent. Table `Presences`. |
 | **Ressources** | [grist-catalogue](https://github.com/lab17bis/grist-catalogue) | Supports, outils et comptes rendus. Pages *Éditeur des ressources* et *Fiches*. Table `Ressources`. |
 | **Satisfaction** | tables Grist, [grist-questionnaire](https://github.com/lab17bis/grist-questionnaire) | Avis reçus et page *Questionnaire de satisfaction*. Table `Satisfaction`. |
 | **Bilan** | [grist-graphique](https://github.com/lab17bis/grist-graphique) | Tableau de bord. Page *Éditeur du bilan* pour le modifier. |
@@ -55,6 +55,10 @@ Le formulaire public ne lit pas les inscriptions déjà reçues : il ne peut pas
 - Chaque avis de satisfaction retrouve son **inscription** par l'adresse, et la séance préférée est une référence au programme.
 - Une fiche de l'annuaire retrouve l'**inscription** de la personne par son adresse ; l'onglet *Importer* de l'annuaire propose d'ajouter les inscrits qui n'ont pas de fiche.
 - Les noms saisis dans les séances (intervention, secrétariat, participants) sont reliés à leur fiche de l'annuaire (`…_fiche`, `…_fiches`). Le texte saisi est gardé.
+
+## Statistiques de visite
+
+Chaque widget a un onglet *Statistiques* : les visites des pages du document (formulaires publics, catalogue des ressources, bilan…) par jour, par heure et par page. Une mise en route d'un clic par document, puis un lien à coller ; rien qui identifie une personne. Le détail est dans le README de chaque widget.
 
 ## Données et droits d'accès
 
