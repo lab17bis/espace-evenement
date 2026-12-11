@@ -1,6 +1,6 @@
 # espace-evenement
 
-> **Espace Grist clé en main.** Un document Grist prêt à l'emploi pour **organiser un événement** (séminaire, journée d'étude, accueil d'une délégation) : le programme, les inscriptions avec places et liste d'attente, l'émargement, les ressources, la satisfaction et le bilan, au Système de design de l'État (DSFR).
+> **Espace Grist clé en main.** Un document Grist prêt à l'emploi pour **organiser un événement** (séminaire, journée d'étude, accueil d'une délégation) : le programme, les inscriptions avec places et liste d'attente, la répartition d'ateliers en rotation selon les vœux, l'émargement, les ressources, la satisfaction et le bilan, au Système de design de l'État (DSFR).
 
 Un **espace** est un document Grist complet — tables, formules, pages, widgets et réglages — à importer en une fois. Il assemble des widgets de la famille `grist-…` autour d'une manière de travailler. Chaque widget reste utilisable seul.
 
@@ -10,6 +10,7 @@ Le document **est** l'événement : pour un nouvel événement, importez un nouv
 
 - **Construire le programme** : chaque séance (plénière, atelier, table ronde) a son horaire, son lieu, son intervention et un nombre de places.
 - **Inscrire** avec un formulaire au DSFR : chaque personne choisit ses séances dans le programme. Au-delà des places d'une séance, elle est inscrite sur **liste d'attente**, dans l'ordre d'arrivée ; une annulation libère la place de la suivante.
+- **Répartir des ateliers en rotation** : quand tout le monde suit un atelier par rotation (les mêmes ateliers à chaque rotation), chaque personne **classe les ateliers** du plus au moins souhaité, et Grist attribue à chacune un atelier par rotation, sans dépasser les places et sans deux fois le même. La page *Répartition des ateliers* sert à tout vérifier.
 - **Émarger** : la page *Émargement* liste, séance par séance, les présents et les absents.
 - **Partager les ressources** (supports, outils, comptes rendus) dans un catalogue publiable.
 - **Recueillir la satisfaction** après l'événement : chaque avis est relié à l'inscription par l'adresse électronique.
@@ -21,6 +22,7 @@ Le document **est** l'événement : pour un nouvel événement, importez un nouv
 | --- | --- | --- |
 | **Programme** | [grist-reunion](https://github.com/lab17bis/grist-reunion) | Les séances : horaire, lieu, intervention, objectif. Page *Places et liste d'attente* pour régler les places et suivre le remplissage. Table `Reunions`. |
 | **Inscriptions** | tables Grist, [grist-questionnaire](https://github.com/lab17bis/grist-questionnaire) | Liste et fiche des inscriptions, séances choisies, liste d'attente calculée. Page *Formulaire d'inscription* pour concevoir et publier le formulaire. Table `Inscriptions`. |
+| **Ateliers en rotation** | tables Grist, [grist-questionnaire](https://github.com/lab17bis/grist-questionnaire) | Page *Répartition des ateliers* : rotations, ateliers et places, remplissage, et la répartition de chaque personne avec ce qui reste à vérifier. Tables `Rotations` et `Ateliers`, colonnes `Classement`, `Répartition` et `À vérifier` des inscriptions. |
 | **Émargement** | tables Grist, [grist-reunion](https://github.com/lab17bis/grist-reunion) | Séances et présences de chaque séance. Le jour même, l'onglet *Émargement* d'une séance (page *Programme*) liste les inscriptions confirmées : un clic par personne, Présent ou Absent. Table `Presences`. |
 | **Ressources** | [grist-catalogue](https://github.com/lab17bis/grist-catalogue) | Supports, outils et comptes rendus. Pages *Éditeur des ressources* et *Fiches*. Table `Ressources`. |
 | **Satisfaction** | tables Grist, [grist-questionnaire](https://github.com/lab17bis/grist-questionnaire) | Avis reçus et page *Questionnaire de satisfaction*. Table `Satisfaction`. |
@@ -48,6 +50,18 @@ Les widgets sont chargés depuis leur **adresse stable** (`…/v1/`) : une évol
 - **Ressources** et **bilan** : pages *Éditeur des ressources* et *Éditeur du bilan*.
 
 Le formulaire public ne lit pas les inscriptions déjà reçues : il ne peut pas fermer une séance complète. Les personnes inscrites au-delà des places sont placées en liste d'attente (colonne *En liste d'attente pour*) ; prévenez-les depuis la page *Inscriptions*.
+
+## Répartir des ateliers en rotation
+
+À utiliser quand les inscrits suivent **un atelier par rotation** (par exemple deux rotations l'après-midi, les mêmes ateliers à chaque fois) et que chaque atelier a une jauge. Il n'y a pas de jauge en direct : le formulaire public ne lit pas les inscriptions déjà reçues, donc il ne peut pas fermer un atelier plein. La répartition se calcule dans Grist.
+
+- **Régler** : page *Répartition des ateliers*. Saisissez les rotations (nom, horaire, ordre) et les ateliers avec leurs **places par rotation** (0 = sans limite). Dans le formulaire d'inscription, l'étape *Vos ateliers* propose le classement ; supprimez-la si l'événement n'a pas de rotation. Pour que personne ne l'oublie, rendez la question obligatoire.
+- **La règle** : les inscriptions confirmées sont parcourues dans l'ordre d'arrivée. Chaque personne reçoit ses ateliers les mieux classés qui ont encore de la place, un par rotation, jamais deux fois le même. Les ateliers qu'elle n'a pas classés servent de repli, dans l'ordre de la liste, pour que personne ne reste sans place tant qu'il en reste. Les inscriptions annulées ne comptent pas, et un même courriel inscrit deux fois n'est compté qu'une fois.
+- **Tout se recalcule seul** à chaque inscription, annulation ou changement de places. L'ordre d'arrivée garde les attributions stables : une arrivée tardive ne change rien pour les autres.
+- **Vérifier** : la page affiche, par rotation, les inscrits, ceux qui ont un atelier, ceux qui n'en ont pas et les places manquantes ; pour chaque atelier, le remplissage de chaque rotation et le nombre de personnes qui l'ont classé en premier. Les inscriptions à vérifier remontent en tête (colonne *À vérifier* : pas de classement, sans atelier à une rotation, doublon de courriel).
+- **Communiquer** : la colonne *Répartition* donne, pour chaque personne, son atelier à chaque rotation. Après l'envoi, copiez-la dans *Répartition annoncée* : la case *Changée depuis l'annonce* repère alors toute personne dont l'attribution a bougé.
+
+Limites : il faut prévoir **au moins deux places par inscrit** au total (une par rotation), avec une marge d'environ 10 %, car un atelier déjà suivi à une rotation ne peut pas être pris à l'autre : à plein, quelques personnes peuvent rester sans place et sont alors listées. Une annulation **avant** d'autres inscriptions peut libérer une place mieux classée pour une inscription suivante : l'attribution de cette personne change, et la colonne *Changée depuis l'annonce* le signale. L'émargement par atelier et rotation n'est pas géré. Les séances du programme et les ateliers en rotation sont deux mécanismes distincts : utilisez celui qui correspond à l'événement.
 
 ## Relié d'emblée
 
@@ -98,7 +112,7 @@ Le dossier [`outils/`](outils) contient de quoi reconstruire l'espace dans un do
 
 ## Mots-clés
 
-Grist, espace Grist, modèle Grist, document clé en main, événement, séminaire, journée d'étude, inscription, formulaire d'inscription, liste d'attente, jauge, émargement, feuille de présence, programme, ressources, satisfaction, bilan, DSFR, Système de design de l'État, La Suite numérique, service public, logiciel libre.
+Grist, espace Grist, modèle Grist, document clé en main, événement, séminaire, journée d'étude, inscription, formulaire d'inscription, liste d'attente, jauge, ateliers en rotation, répartition des ateliers, classement des vœux, émargement, feuille de présence, programme, ressources, satisfaction, bilan, DSFR, Système de design de l'État, La Suite numérique, service public, logiciel libre.
 
 ## Licence
 

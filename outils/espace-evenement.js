@@ -30,12 +30,24 @@ window.SPEC_EVENEMENT = (function () {
   ];
   seances.forEach(function (s) { s.Date = JOUR; s.Statut = 'Tenue'; s.Participants = ''; s.Secretariat = 'Dominique Exemple'; });
   seances[4].Statut = 'Compte rendu diffusé';
-  // Journée de suivi, un mois plus tard : inscriptions ouvertes, l'atelier est déjà presque complet.
+  // Journée de suivi, un mois plus tard : inscriptions ouvertes ; l'après-midi, deux rotations d'ateliers (répartition automatique).
   var SUIVI = auj + 27 * J;
   seances.push({ Titre: 'Journée de suivi : retours d\'expérience', Instance: 'Plénière', Heure: '09:30', Duree_prevue: 90, Lieu: 'Amphithéâtre', Animation: 'Camille Exemple',
     Objectif: 'Partager ce qui a changé depuis la journée.', Places: 80, Date: SUIVI, Statut: 'Ordre du jour arrêté', Participants: '', Secretariat: 'Dominique Exemple' });
-  seances.push({ Titre: 'Atelier de suivi : mesurer les effets', Instance: 'Atelier', Heure: '14:00', Duree_prevue: 90, Lieu: 'Salle 1', Animation: 'Alex Intervenant',
-    Objectif: 'Choisir trois indicateurs simples.', Places: 10, Date: SUIVI, Statut: 'En préparation', Participants: '', Secretariat: 'Dominique Exemple' });
+
+  // Ateliers en rotation (journée de suivi) : chaque personne classe les ateliers, la répartition se calcule dans Grist.
+  var rotations = [{ Libelle: 'Rotation 1', Horaire: '14:00 – 14:50', Ordre: 1 }, { Libelle: 'Rotation 2', Horaire: '15:10 – 16:00', Ordre: 2 }];
+  var ateliers = [
+    { Titre: 'Mesurer les effets', Description: 'Choisir trois indicateurs simples.', Animation: 'Alex Intervenant', Lieu: 'Salle 1', Places: 16 },
+    { Titre: 'Animer sans se fatiguer', Description: 'Tester trois formats d\'animation.', Animation: 'Sacha Intervenante', Lieu: 'Salle 2', Places: 16 },
+    { Titre: 'Cartographier un parcours', Description: 'Dessiner le parcours d\'une personne usagère.', Animation: 'Lou Partenaire', Lieu: 'Salle 3', Places: 16 },
+    { Titre: 'Décider ensemble', Description: 'S\'exercer à la décision par consentement.', Animation: 'Camille Exemple', Lieu: 'Salle 4', Places: 16 }
+  ];
+  function classer(k) {   // un classement complet par personne, avec deux ateliers très demandés
+    var ordre = [1, 2, 3, 4], tete = k % 3 === 0 ? 2 : 1;
+    ordre.splice(ordre.indexOf(tete), 1); ordre.sort(function () { return hasard() - 0.5; }); ordre.unshift(tete);
+    return ['L'].concat(ordre);
+  }
 
   // Inscriptions (formulaire public grist-questionnaire)
   var PRENOMS = ['Alix', 'Bastien', 'Chloé', 'Dylan', 'Elsa', 'Farid', 'Gaëlle', 'Hugo', 'Inès', 'Jules', 'Katia', 'Léo', 'Maëlle', 'Nathan', 'Océane', 'Paul', 'Rose', 'Samir', 'Tess', 'Yann'];
@@ -45,22 +57,22 @@ window.SPEC_EVENEMENT = (function () {
   var inscriptions = [], seen = {};
   for (var i = 0; i < 46; i++) {
     var p = PRENOMS[i % PRENOMS.length], n = NOMS[(i * 7) % NOMS.length];
-    var nom = p + ' ' + n; if (seen[nom]) { nom = p + ' ' + NOMS[(i * 3 + 1) % NOMS.length]; } seen[nom] = 1;
+    var nom = p + ' ' + n; var z = i * 3 + 1; while (seen[nom]) { nom = p + ' ' + NOMS[z % NOMS.length]; z++; } seen[nom] = 1;
     var atelier = hasard() < 0.62 ? 2 : 3;   // l'atelier « animer une réunion autrement » est demandé au-delà de ses 12 places
     var choix = [1, atelier, 4, 5].filter(function (x) { return x !== 4 || hasard() < 0.8; });
-    inscriptions.push({ Nom: nom, Courriel: (p + '.' + n).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') + '@exemple.fr',
-      Structure: pioche(ORIGINES), Fonction: pioche(FONCTIONS), Seances: ['L'].concat(choix), Besoins: hasard() < 0.1 ? 'Accès de plain-pied' : '',
+    inscriptions.push({ Nom: nom, Courriel: nom.toLowerCase().replace(/\s+/g, '.').normalize('NFD').replace(/[̀-ͯ]/g, '') + '@exemple.fr',
+      Structure: pioche(ORIGINES), Fonction: pioche(FONCTIONS), Seances: ['L'].concat(choix), Classement: classer(i), Besoins: hasard() < 0.1 ? 'Accès de plain-pied' : '',
       Accord: true, Statut: hasard() < 0.08 ? 'Annulée' : 'Confirmée', Inscrite_le: JOUR - (30 - i * 0.6) * J });
   }
-  // Inscriptions à la journée de suivi (après l'événement) : séances 6 et 7.
+  // Inscriptions à la journée de suivi (après l'événement) : séance 6 et classement des ateliers (rotations).
   for (var k2 = 0; k2 < 12; k2++) {
     var p2 = PRENOMS[(k2 * 3 + 1) % PRENOMS.length], n2 = NOMS[(k2 * 5 + 2) % NOMS.length];
     inscriptions.push({ Nom: p2 + ' ' + n2 + (seen[p2 + ' ' + n2] ? ' (suivi)' : ''), Courriel: (p2 + '.' + n2 + '.suivi').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') + '@exemple.fr',
-      Structure: pioche(ORIGINES), Fonction: pioche(FONCTIONS), Seances: k2 < 11 ? ['L', 6, 7] : ['L', 6], Besoins: '', Accord: true, Statut: 'Confirmée', Inscrite_le: auj - (6 - k2 * 0.4) * J });
+      Structure: pioche(ORIGINES), Fonction: pioche(FONCTIONS), Seances: ['L', 6], Classement: classer(k2), Besoins: '', Accord: true, Statut: 'Confirmée', Inscrite_le: auj - (6 - k2 * 0.4) * J });
   }
   // Une intervenante s'inscrit aussi : l'annuaire la reconnaît par son adresse.
   inscriptions.push({ Nom: 'Sacha Intervenante', Courriel: 'sacha.intervenante@exemple.fr', Structure: 'Direction des ressources humaines', Fonction: 'Chargée de mission',
-    Seances: ['L', 1, 3, 4, 5], Besoins: '', Accord: true, Statut: 'Confirmée', Inscrite_le: JOUR - 20 * J });
+    Seances: ['L', 1, 3, 4, 5], Classement: classer(3), Besoins: '', Accord: true, Statut: 'Confirmée', Inscrite_le: JOUR - 20 * J });
 
   // Émargement : présence par séance des inscrits confirmés qui ont eu une place (pas ceux restés en liste d'attente)
   var presences = [], pris = {};
@@ -125,7 +137,9 @@ window.SPEC_EVENEMENT = (function () {
     { id: 'e2', titre: 'Votre programme', description: '', condition: null, elements: [
       q('q5', 'Seances', 'RefList:Reunions', 'Séances auxquelles vous participerez', 'cases', { obligatoire: true }),
       q('q6', 'Besoins', 'Text', 'Un besoin particulier (accessibilité, régime alimentaire…) ?', 'long'),
-      q('q7', 'Accord', 'Bool', 'J\'accepte que mon nom figure sur la feuille d\'émargement.', 'case', { obligatoire: true })] }] };
+      q('q7', 'Accord', 'Bool', 'J\'accepte que mon nom figure sur la feuille d\'émargement.', 'case', { obligatoire: true })] },
+    { id: 'e3', titre: 'Vos ateliers', description: 'Pour les événements avec des ateliers en rotation. Sans atelier à répartir, supprimez cette étape.', condition: null, elements: [
+      q('q8', 'Classement', 'RefList:Ateliers', 'Classez les ateliers du plus au moins souhaité', 'classement', { aide: 'Déplacez les ateliers : le premier est celui que vous souhaitez le plus. Vous suivrez un atelier par rotation, jamais deux fois le même ; votre répartition vous sera communiquée avant l\'événement.' })] }] };
   var satisfaction = { version: 1, titre: 'Votre avis sur l\'événement', introduction: 'Deux minutes pour nous aider à préparer la prochaine édition.',
     page: PAGE, envoi: { bouton: 'Envoyer', titreConfirmation: 'Merci pour votre retour', messageConfirmation: 'Votre avis a bien été enregistré.', autreReponse: false },
     mentionObligatoire: 'asterisque', mentionsDonnees: 'Vos réponses servent uniquement à améliorer nos prochains événements.',
@@ -164,6 +178,25 @@ window.SPEC_EVENEMENT = (function () {
     '  avant = [i for i in Inscriptions.lookupRecords(Statut="Confirmée") if s in i.Seances and i.id < $id]\n' +
     '  if len(avant) >= s.Places:\n    attente.append(s.Titre)\n' +
     'return ", ".join(attente)';
+
+  // Répartition des ateliers en rotation. Chaque personne classe tous les ateliers ; on parcourt les inscriptions dans l'ordre d'arrivée
+  // et on donne à chacune ses ateliers les mieux classés qui ont encore de la place, un par rotation, jamais deux fois le même.
+  // Une place attribuée ne change que si une inscription antérieure est annulée : la colonne « Répartition annoncée » permet de le voir.
+  var L = function () { return Array.prototype.join.call(arguments, '\n'); };
+  var F_PLAN = L('import json', 'rots = sorted(Rotations.all, key=lambda r: (r.Ordre or 0, r.id))', 'places = {a.id: (a.Places or 0) for a in Ateliers.all}', 'pris = {}', 'plan = {r.id: {} for r in rots}', 'vus = set()',
+    'for i in sorted(Inscriptions.lookupRecords(Statut="Confirmée"), key=lambda i: i.id):', '  if i.Cle:', '    if i.Cle in vus:', '      continue', '    vus.add(i.Cle)',
+    '  voeux = [a.id for a in i.Classement if a.id in places]', '  voeux += [a for a in places if a not in voeux]', '  mine = set()', '  for a in voeux:', '    if len(mine) == len(rots):', '      break',
+    '    for r in rots:', '      if r.id in mine:', '        continue', '      if not places[a] or pris.get((r.id, a), 0) < places[a]:', '        mine.add(r.id)', '        pris[(r.id, a)] = pris.get((r.id, a), 0) + 1', '        plan[r.id][str(i.id)] = a', '        break',
+    'return json.dumps(plan.get($id, {}))');
+  var F_REPARTITION = L('import json', 'if $Statut != "Confirmée":', '  return ""', 'lignes = []', 'for r in sorted(Rotations.all, key=lambda r: (r.Ordre or 0, r.id)):', '  a = json.loads(r.Plan or "{}").get(str($id))',
+    '  lignes.append("%s : %s" % (r.Libelle, Ateliers.lookupOne(id=a).Titre if a else "aucun atelier"))', 'return "\\n".join(lignes)');
+  var F_ANOMALIE = L('if $Statut != "Confirmée":', '  return ""', 'if $Cle and min(x.id for x in Inscriptions.lookupRecords(Cle=$Cle, Statut="Confirmée")) != $id:', '  return "Doublon de courriel : inscription ignorée"', 'pbs = []',
+    'if Rotations.all and Ateliers.all and not $Classement:', '  pbs.append("Pas de classement")', 'manque = [l.split(" : ")[0] for l in $Repartition.split("\\n") if l.endswith("aucun atelier")]', 'if manque:', '  pbs.append("Sans atelier : " + ", ".join(manque))', 'return " ; ".join(pbs)');
+  var F_INSCRITS_ROT = L('vus = set()', 'n = 0', 'for i in Inscriptions.lookupRecords(Statut="Confirmée"):', '  k = i.Cle or ("#%d" % i.id)', '  if k not in vus:', '    vus.add(k)', '    n += 1', 'return n');
+  var F_OCCUPATION = L('import json', 'parts = []', 'for r in sorted(Rotations.all, key=lambda r: (r.Ordre or 0, r.id)):', '  n = list(json.loads(r.Plan or "{}").values()).count($id)', '  parts.append("%s : %d/%s" % (r.Libelle, n, $Places or "∞"))', 'return " · ".join(parts)');
+  var F_MAX = L('import json', 'return max([list(json.loads(r.Plan or "{}").values()).count($id) for r in Rotations.all] or [0])');
+  var F_PREMIER_VOEU = 'return len([i for i in Inscriptions.lookupRecords(Statut="Confirmée") if i.Classement and i.Classement[0] == rec])';
+  var F_PLACES_TOTALES = L('if any(not a.Places for a in Ateliers.all):', '  return None', 'return sum(a.Places for a in Ateliers.all)');
   return { nom: 'espace-evenement – démonstration (données fictives)', tables: {
       Structures: { colonnes: [{ id: 'Nom' }, { id: 'Sigle' }, { id: 'Type', type: 'Choice', choices: TYPES_STRUCTURE }, { id: 'Parent', type: 'Ref:Structures', label: 'Rattachée à', affiche: 'Nom' }], lignes: structures },
       Personnes: { colonnes: [{ id: 'Nom', label: 'Nom et prénom' }, { id: 'Email', label: 'Adresse électronique' }, { id: 'Structure', type: 'Ref:Structures', label: 'Structure de rattachement', affiche: 'Nom' }, { id: 'Fonction' },
@@ -183,6 +216,18 @@ window.SPEC_EVENEMENT = (function () {
       Decisions: { colonnes: [{ id: 'Reunion', type: 'Ref:Reunions', affiche: 'Titre' }, { id: 'Point', type: 'Ref:Points', affiche: 'Titre' }, { id: 'Texte' }], lignes: decisions },
       Actions_reunion: { colonnes: [{ id: 'Reunion', type: 'Ref:Reunions', affiche: 'Titre' }, { id: 'Point', type: 'Ref:Points', affiche: 'Titre' }, { id: 'Intitule', label: 'Action' }, { id: 'Responsable' },
         { id: 'Echeance', type: 'Date', label: 'Échéance', options: DF }, { id: 'Etat', type: 'Choice', label: 'État', choices: ['À faire', 'En cours', 'Fait', 'Abandonné'] }], lignes: actionsR },
+      Rotations: { colonnes: [{ id: 'Libelle', label: 'Rotation' }, { id: 'Horaire' }, { id: 'Ordre', type: 'Int' },
+        { id: 'Plan', label: 'Plan (calculé, à ne pas modifier)', formula: F_PLAN },
+        { id: 'Inscrits', type: 'Int', label: 'Inscrits (hors doublons)', formula: F_INSCRITS_ROT },
+        { id: 'Affectes', type: 'Int', label: 'Avec un atelier', formula: 'import json\nreturn len(json.loads($Plan or "{}"))' },
+        { id: 'Sans_atelier', type: 'Int', label: 'Sans atelier', formula: 'return $Inscrits - $Affectes' },
+        { id: 'Places_totales', type: 'Int', label: 'Places au total', formula: F_PLACES_TOTALES },
+        { id: 'Manque', type: 'Int', label: 'Places manquantes', formula: 'return 0 if $Places_totales is None else max(0, $Inscrits - $Places_totales)' }], lignes: rotations },
+      Ateliers: { colonnes: [{ id: 'Titre', label: 'Atelier' }, { id: 'Description' }, { id: 'Animation', label: 'Intervention ou animation' }, { id: 'Lieu' }, { id: 'Places', type: 'Int', label: 'Places par rotation (0 = sans limite)' },
+        { id: 'Premier_voeu', type: 'Int', label: 'Classé premier par', formula: F_PREMIER_VOEU },
+        { id: 'Occupation', label: 'Remplissage par rotation', formula: F_OCCUPATION },
+        { id: 'Max_occupation', type: 'Int', label: 'Plus forte occupation', formula: F_MAX },
+        { id: 'Depassement', type: 'Bool', label: 'Jauge dépassée', formula: 'return bool($Places) and $Max_occupation > $Places' }], lignes: ateliers },
       Inscriptions: { colonnes: [{ id: 'Nom', label: 'Nom et prénom' }, { id: 'Courriel', label: 'Adresse électronique' }, { id: 'Structure', label: 'Structure ou service' }, { id: 'Fonction' },
         { id: 'Seances', type: 'RefList:Reunions', label: 'Séances', affiche: 'Titre' }, { id: 'Besoins', label: 'Besoins particuliers' }, { id: 'Accord', type: 'Bool', label: 'Accord émargement' },
         { id: 'Statut', type: 'Choice', choices: ['Confirmée', 'Annulée'], formula: '"Confirmée"', trigger: true },
@@ -190,6 +235,11 @@ window.SPEC_EVENEMENT = (function () {
         { id: 'Cle', label: 'Clé (calculée)', formula: '($Courriel or "").strip().lower()' },
         { id: 'Liste_attente', label: 'En liste d\'attente pour', formula: F_ATTENTE },
         { id: 'En_attente', type: 'Bool', label: 'En liste d\'attente', formula: 'bool($Liste_attente)' },
+        { id: 'Classement', type: 'RefList:Ateliers', label: 'Classement des ateliers', affiche: 'Titre' },
+        { id: 'Repartition', label: 'Répartition', formula: F_REPARTITION },
+        { id: 'Anomalie', label: 'À vérifier', formula: F_ANOMALIE },
+        { id: 'Annonce', label: 'Répartition annoncée' },
+        { id: 'Ecart', type: 'Bool', label: 'Changée depuis l\'annonce', formula: 'return bool($Annonce) and $Annonce != $Repartition' },
         { id: 'Config_questionnaire' }, { id: 'Config_graphique' }], lignes: inscriptions },
       Presences: { colonnes: [{ id: 'Seance', type: 'Ref:Reunions', label: 'Séance', affiche: 'Titre' }, { id: 'Inscription', type: 'Ref:Inscriptions', label: 'Inscrit', affiche: 'Nom' },
         { id: 'Presence', type: 'Choice', label: 'Présence', choices: ['Présent', 'Absent'], formula: '"Présent"', trigger: true },
@@ -210,6 +260,8 @@ window.SPEC_EVENEMENT = (function () {
     pages: [
       { nom: 'Programme', sections: [{ table: 'Reunions', type: 'custom', titre: 'Programme', url: W + 'grist-reunion/v1/' }] },
       { nom: 'Places et liste d\'attente', indent: 1, table: 'Reunions' },
+      { nom: 'Répartition des ateliers', indent: 1, sections: [{ table: 'Rotations', type: 'record', titre: 'Rotations : contrôle' }, { table: 'Ateliers', type: 'record', titre: 'Ateliers : places et remplissage' },
+        { table: 'Inscriptions', type: 'record', titre: 'Répartition par personne (à vérifier en premier)', tri: '-Anomalie' }] },
       { nom: 'Inscriptions', table: 'Inscriptions', sections: [{ table: 'Inscriptions', type: 'single', titre: 'Fiche de l\'inscription', lien: { depuis: 'principale' } }] },
       { nom: 'Formulaire d\'inscription', indent: 1, sections: [{ table: 'Inscriptions', type: 'custom', titre: 'Éditeur du widget', url: W + 'grist-questionnaire/v1/editeur.html' }] },
       { nom: 'Émargement', sections: [{ cle: 's', table: 'Reunions', type: 'record', titre: 'Séances' }, { table: 'Presences', type: 'record', titre: 'Présences', lien: { depuis: 's', colonne: 'Seance' } }] },

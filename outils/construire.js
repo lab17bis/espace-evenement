@@ -73,6 +73,8 @@ window.ESPACE = (function () {
         var rv = await appliquer(doc, [['CreateViewSection', tid(s.table).id, vue || 0, s.type, null, null]]);
         vue = rv[0].viewRef;
         var maj = { title: s.titre || '' };
+        // s.tri : colonne de tri de la section (préfixe « - » pour l'ordre décroissant).
+        if (s.tri) { var ct = ref(s.table, s.tri.replace(/^-/, '')); maj.sortColRefs = JSON.stringify([s.tri.charAt(0) === '-' ? -ct.id : ct.id]); }
         if (s.url) {
           // s.options : réglages du widget (grist.setOptions) ; s.colonnes : association des colonnes du widget (nom attendu -> colonne de la table).
           var mapping = null;
