@@ -260,8 +260,8 @@ window.SPEC_EVENEMENT = (function () {
     pages: [
       { nom: 'Programme', sections: [{ table: 'Reunions', type: 'custom', titre: 'Programme', url: W + 'grist-reunion/v1/' }] },
       { nom: 'Places et liste d\'attente', indent: 1, table: 'Reunions' },
-      { nom: 'Répartition des ateliers', indent: 1, sections: [{ table: 'Rotations', type: 'record', titre: 'Rotations : contrôle' }, { table: 'Ateliers', type: 'record', titre: 'Ateliers : places et remplissage' },
-        { table: 'Inscriptions', type: 'record', titre: 'Répartition par personne (à vérifier en premier)', tri: '-Anomalie' }] },
+      { nom: 'Répartition des ateliers', indent: 1, sections: [{ table: 'Rotations', type: 'record', titre: 'Rotations : contrôle', champs: ['Libelle', 'Horaire', 'Ordre', 'Inscrits', 'Affectes', 'Sans_atelier', 'Places_totales', 'Manque'] }, { table: 'Ateliers', type: 'record', titre: 'Ateliers : places et remplissage', champs: ['Titre', 'Places', 'Occupation', 'Premier_voeu', 'Depassement', 'Lieu', 'Animation', 'Description'] },
+        { table: 'Inscriptions', type: 'record', titre: 'Répartition par personne (à vérifier en premier)', tri: '-Anomalie', champs: ['Nom', 'Courriel', 'Classement', 'Repartition', 'Anomalie', 'Annonce', 'Ecart', 'Statut'] }] },
       { nom: 'Inscriptions', table: 'Inscriptions', sections: [{ table: 'Inscriptions', type: 'single', titre: 'Fiche de l\'inscription', lien: { depuis: 'principale' } }] },
       { nom: 'Formulaire d\'inscription', indent: 1, sections: [{ table: 'Inscriptions', type: 'custom', titre: 'Éditeur du widget', url: W + 'grist-questionnaire/v1/editeur.html' }] },
       { nom: 'Émargement', sections: [{ cle: 's', table: 'Reunions', type: 'record', titre: 'Séances' }, { table: 'Presences', type: 'record', titre: 'Présences', lien: { depuis: 's', colonne: 'Seance' } }] },

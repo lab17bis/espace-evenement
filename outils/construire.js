@@ -89,6 +89,16 @@ window.ESPACE = (function () {
             widgetOptions: s.options || null, columnsMapping: mapping }) });
         }
         await appliquer(doc, [['UpdateRecord', '_grist_Views_section', rv[0].sectionRef, maj]]);
+        // s.champs : colonnes affichées dans la section, dans cet ordre (les autres restent dans la table, mais ne sont plus affichées).
+        if (s.champs) {
+          var champs = await sql(doc, 'select f.id, c.colId from _grist_Views_section_field f join _grist_Tables_column c on c.id = f.colRef where f.parentId = ' + rv[0].sectionRef);
+          var maj2 = [], gardes = [];
+          champs.forEach(function (f) { if (s.champs.indexOf(f.colId) < 0) { maj2.push(['RemoveRecord', '_grist_Views_section_field', f.id]); } else { gardes.push(f); } });
+          if (maj2.length) { await appliquer(doc, maj2); }
+          // positions : une seule action groupée (des mises à jour successives réordonnent mal)
+          await appliquer(doc, [['BulkUpdateRecord', '_grist_Views_section_field', gardes.map(function (f) { return f.id; }),
+            { parentPos: gardes.map(function (f) { return s.champs.indexOf(f.colId) + 1; }) }]]);
+        }
         sections.push({ id: rv[0].sectionRef, spec: s });
       }
       // liaisons

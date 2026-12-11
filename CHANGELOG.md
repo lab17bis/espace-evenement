@@ -4,7 +4,7 @@ Les fichiers de l'espace évoluent sans casser ce qui existe : un document déj�
 
 ## 2026-12-11 (ateliers en rotation)
 - Répartition automatique des ateliers en rotation : chaque personne classe les ateliers, Grist attribue un atelier par rotation (jamais deux fois le même) sans dépasser les places, dans l'ordre d'arrivée. Tables `Rotations` et `Ateliers`, colonnes `Classement`, `Répartition`, `À vérifier`, `Répartition annoncée` et `Changée depuis l'annonce` dans `Inscriptions`.
-- Page *Répartition des ateliers* : contrôle par rotation (sans atelier, places manquantes), remplissage par atelier, et inscriptions à vérifier en tête.
+- Page *Répartition des ateliers* : contrôle par rotation (sans atelier, places manquantes), remplissage par atelier, et inscriptions à vérifier en tête ; seules les colonnes utiles au contrôle sont affichées.
 - Formulaire d'inscription : étape *Vos ateliers* (classement), à supprimer si l'événement n'a pas de rotation. Un document déjà importé n'est pas modifié ; pour utiliser la répartition, importez le nouveau fichier de l'espace (les ajouts sont de nouvelles tables, colonnes et pages).
 - Exemple : la journée de suivi propose quatre ateliers en deux rotations (l'atelier de suivi unique est remplacé) ; adresses électroniques des inscrits fictifs rendues uniques.
 
