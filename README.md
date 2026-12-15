@@ -20,14 +20,14 @@ Le document **est** l'événement : pour un nouvel événement, importez un nouv
 
 | Page | Outil | Contenu |
 | --- | --- | --- |
-| **Programme** | [grist-reunion](https://github.com/lab17bis/grist-reunion) | Les séances : horaire, lieu, intervention, objectif. Page *Places et liste d'attente* pour régler les places et suivre le remplissage. Table `Reunions`. |
+| **Éditeur du programme** | [grist-reunion](https://github.com/lab17bis/grist-reunion) | Les séances : horaire, lieu, intervention, objectif. Page *Places et liste d'attente* pour régler les places et suivre le remplissage. Table `Reunions`. |
 | **Inscriptions** | tables Grist, [grist-questionnaire](https://github.com/lab17bis/grist-questionnaire) | Liste et fiche des inscriptions, séances choisies, liste d'attente calculée. Page *Formulaire d'inscription* pour concevoir et publier le formulaire. Table `Inscriptions`. |
 | **Ateliers en rotation** | tables Grist, [grist-questionnaire](https://github.com/lab17bis/grist-questionnaire) | Page *Répartition des ateliers* : rotations, ateliers et places, remplissage, et la répartition de chaque personne avec ce qui reste à vérifier. Tables `Rotations` et `Ateliers`, colonnes `Classement`, `Répartition` et `À vérifier` des inscriptions. |
-| **Émargement** | tables Grist, [grist-reunion](https://github.com/lab17bis/grist-reunion) | Séances et présences de chaque séance. Le jour même, l'onglet *Émargement* d'une séance (page *Programme*) liste les inscriptions confirmées : un clic par personne, Présent ou Absent. Table `Presences`. |
+| **Émargement** | tables Grist, [grist-reunion](https://github.com/lab17bis/grist-reunion) | Séances et présences de chaque séance. Le jour même, l'onglet *Émargement* d'une séance (page *Éditeur du programme*) liste les inscriptions confirmées : un clic par personne, Présent ou Absent. Table `Presences`. |
 | **Ressources** | [grist-catalogue](https://github.com/lab17bis/grist-catalogue) | Supports, outils et comptes rendus. Pages *Éditeur des ressources* et *Fiches*. Table `Ressources`. |
 | **Satisfaction** | tables Grist, [grist-questionnaire](https://github.com/lab17bis/grist-questionnaire) | Avis reçus et page *Questionnaire de satisfaction*. Table `Satisfaction`. |
 | **Bilan** | [grist-graphique](https://github.com/lab17bis/grist-graphique) | Tableau de bord. Page *Éditeur du bilan* pour le modifier. |
-| **Intervenants et organisation** | [grist-annuaire](https://github.com/lab17bis/grist-annuaire) | Équipe d'organisation et intervenants. Tables `Personnes` et `Structures`. |
+| **Éditeur des intervenants et de l'organisation** | [grist-annuaire](https://github.com/lab17bis/grist-annuaire) | Équipe d'organisation et intervenants. Tables `Personnes` et `Structures`. |
 
 ## L'installer en 2 minutes
 

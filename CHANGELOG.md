@@ -2,6 +2,9 @@
 
 Les fichiers de l'espace évoluent sans casser ce qui existe : un document déjà importé garde son fonctionnement.
 
+## 2026-12-15 (pages éditeur)
+- Fichiers `.grist` : les pages qui ouvrent un widget en mode éditeur s'appellent désormais « Éditeur … » (par exemple *Éditeur de l'annuaire*), comme les pages *Éditeur des indicateurs* ou *Éditeur des ressources*. Les pages de lecture (catalogue, tableau de bord) gardent leur nom. Seul le nom des pages change : un document déjà installé n'est pas touché.
+
 ## 2026-12-11 (ateliers en rotation)
 - Répartition automatique des ateliers en rotation : chaque personne classe les ateliers, Grist attribue un atelier par rotation (jamais deux fois le même) sans dépasser les places, dans l'ordre d'arrivée. Tables `Rotations` et `Ateliers`, colonnes `Classement`, `Répartition`, `À vérifier`, `Répartition annoncée` et `Changée depuis l'annonce` dans `Inscriptions`.
 - Page *Répartition des ateliers* : contrôle par rotation (sans atelier, places manquantes), remplissage par atelier, et inscriptions à vérifier en tête ; seules les colonnes utiles au contrôle sont affichées.
